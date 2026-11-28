@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="theme-color" content="#0f172a">
+<title>Mark's Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh;padding:calc(env(safe-area-inset-top) + 24px) 20px 40px}
+h1{font-size:28px;font-weight:700}
+#date{color:#94a3b8;margin:4px 0 24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:20px 16px;min-height:120px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.tile:active{transform:scale(.97)}
+.icon{font-size:30px}
+.name{font-weight:600;font-size:17px}
+.sub{font-size:13px;color:#94a3b8}
+.wide{grid-column:span 2}
+</style>
+</head>
+<body>
+<h1 id="greet">Hi, Mark</h1>
+<p id="date"></p>
+<div class="grid">
+  <a class="tile" href="#"><span class="icon">✅</span><span class="name">Tasks</span><span class="sub">Priorities &amp; time</span></a>
+  <a class="tile" href="#"><span class="icon">🧠</span><span class="name">Whiteboard</span><span class="sub">Ideas &amp; notes</span></a>
+  <a class="tile" href="#"><span class="icon">📈</span><span class="name">Data Trends</span><span class="sub">My numbers</span></a>
+  <a class="tile" href="#"><span class="icon">📚</span><span class="name">Learning</span><span class="sub">Education &amp; news</span></a>
+  <a class="tile wide" href="#"><span class="icon">✨</span><span class="name">Other</span><span class="sub">Everything else</span></a>
+</div>
+<script>
+const d=new Date(),h=d.getHours();
+document.getElementById('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Mark';
+document.getElementById('date').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+</script>
+</body>
+</html>
