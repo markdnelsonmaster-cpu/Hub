@@ -106,6 +106,25 @@ ul{list-style:none}
 .it .n{font-size:15px;min-width:0;overflow-wrap:anywhere}
 .it .s{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
 
+/* bank tools */
+.tools{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+@media(min-width:761px){.tools .chips{flex-wrap:wrap;overflow:visible}}
+.chip{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap;cursor:pointer;color:var(--text)}
+.chip span{color:var(--mute);font-size:11px;margin-left:2px}
+.chip.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.chip.on span{color:#bdb9b0}
+.sortsel{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
+.ttag{font-size:11px;color:var(--mute);background:var(--field);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.heat{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.heatbar{width:64px;height:6px;background:var(--field);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:block}
+.heatbar span{display:block;height:100%;background:var(--text);border-radius:3px}
+.heatn{font-size:11px;color:var(--mute);min-width:14px;text-align:right}
+.heatkey{margin-top:8px;text-align:right}
+.namein{width:100%;font-size:22px;font-weight:700;border:0;border-bottom:1px solid transparent;background:transparent;padding:2px 0;margin-top:2px;color:var(--text);outline:none}
+.namein:focus{border-bottom-color:var(--line2)}
 /* settings + placeholders */
 .setrow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
 .setrow:last-of-type{border-bottom:0}
@@ -121,7 +140,7 @@ ul{list-style:none}
 .sheet-open .sheet{transform:none}
 .shhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .shhead h3{font-size:22px}
-.shhead .sm{display:flex;align-items:center;gap:6px;margin-top:3px}
+.shhead .sm{display:flex;align-items:center;gap:6px}
 textarea.field{width:100%;min-height:96px;resize:vertical;margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--text)}
 textarea.field::placeholder{color:var(--mute)}
 .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
@@ -205,16 +224,17 @@ textarea.field::placeholder{color:var(--mute)}
 <!-- Item sheet -->
 <div class="sheet-bg" id="sheetBg"></div>
 <div class="sheet" id="sheet">
-  <div class="shhead"><div><h3 class="disp" id="shName"></h3><div class="sm" id="shMeta"></div></div><button class="icon" id="shClose" aria-label="Close">✕</button></div>
-  <textarea class="field" id="shNote" placeholder="Write a prayer…"></textarea>
-  <div class="actions"><button class="ghost" id="shDel">Remove</button><button class="btn" id="shSave">Save prayer</button></div>
+  <div class="shhead"><div style="flex:1;min-width:0"><div class="sm" id="shMeta"></div><input class="namein" id="shName" aria-label="Name" autocomplete="off"></div><button class="icon" id="shClose" aria-label="Close">✕</button></div>
+  <div class="sec"><h4 class="disp">Tag</h4><div class="chips wrap" id="shTags"></div></div>
   <div class="sec rep">
     <h4 class="disp">Repeat</h4>
     <div class="seg" id="repSeg"><button data-rep="">Off</button><button data-rep="daily">Daily</button><button data-rep="weekly">Weekly</button><button data-rep="monthly">Monthly</button><button data-rep="once">One time</button></div>
     <div class="repopt" id="repOpt"></div>
     <div class="rephint" id="repHint"></div>
   </div>
-  <div class="sec hist"><h4 class="disp">History</h4><ul id="shHist"></ul></div>
+  <textarea class="field" id="shNote" placeholder="Write a prayer…"></textarea>
+  <div class="actions"><button class="ghost" id="shDel">Remove</button><button class="btn" id="shSave">Save prayer</button></div>
+  <div class="sec hist" id="histSec"><h4 class="disp">History</h4><ul id="shHist"></ul></div>
 </div>
 
 <nav class="tabbar" id="tabs">
@@ -230,9 +250,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // ---------- simple line icons ----------
 const ICON = {
-  people: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
-  events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  personal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+  people: '<circle cx="8.5" cy="9" r="3.4" fill="currentColor" stroke="none"/><path d="M2.3 20.5c0-3.7 2.8-6.2 6.2-6.2s6.2 2.5 6.2 6.2z" fill="currentColor" stroke="none"/><circle cx="16" cy="7" r="3"/><path d="M14.6 13.4c.5-.1.9-.1 1.4-.1 3.3 0 5.6 2.4 5.6 6.1v1.1h-5.2"/>',
+  events: '<rect x="4" y="5" width="16" height="15.5" rx="3"/><path d="M8.5 3v4M15.5 3v4"/>',
+  personal: '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>'
 };
 const ico = c => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[c] || ''}</svg>`;
 
@@ -240,11 +260,18 @@ const ico = c => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="curre
 const PK = 'hub.prayer.v1';
 const CATS = [['people', 'People'], ['events', 'Events'], ['personal', 'Personal']];
 const catName = c => (CATS.find(x => x[0] === c) || ['', ''])[1];
+const TAGS = {
+  people: ['Family', 'Close Friends', 'Friends', 'Work', 'Public figure', 'Church', 'Other'],
+  events: ['My life', 'Family & Friends', 'Church', 'Nation & World', 'School', 'Work', 'Community'],
+  personal: ['Faith', 'Character', 'Family roles', 'Work & leadership', 'Health', 'Provision', 'Direction']
+};
+const SORTS = [['az', 'A–Z'], ['least', 'Least recently prayed'], ['recent', 'Most recently prayed'], ['most30', 'Most prayed (30 days)'], ['added', 'Recently added']];
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DEFAULTS = { people: 2, events: 1, personal: 1 };
 let P = null; try { P = JSON.parse(localStorage.getItem(PK)); } catch (e) {}
 P = Object.assign({ items: [], entries: [], daily: {}, settings: { ...DEFAULTS } }, P || {});
 if (P.settingsV !== 2) { P.settings = { ...DEFAULTS }; P.settingsV = 2; }
+P.ui = Object.assign({ sort: {}, filt: {} }, P.ui || {});
 const saveP = () => { try { localStorage.setItem(PK, JSON.stringify(P)); } catch (e) {} };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // A "prayer day" runs 6am to 6am, so the list flips at 6am.
@@ -256,6 +283,7 @@ const getItem = id => P.items.find(i => i.id === id);
 const inCat = cat => P.items.filter(i => i.cat === cat);
 const lastPrayed = id => P.entries.reduce((m, e) => e.itemId === id && e.type !== 'answered' && e.ts > m ? e.ts : m, 0);
 const prayedCount = id => P.entries.filter(e => e.itemId === id && e.type === 'prayed').length;
+const count30 = id => { const from = Date.now() - 30 * 864e5; return P.entries.filter(e => e.itemId === id && e.type === 'prayed' && e.ts >= from).length; };
 const isDone = (id, k) => P.entries.some(e => e.itemId === id && e.type === 'prayed' && dayKey(e.ts) === k);
 const ago = ts => { if (!ts) return 'not yet'; const d = Math.floor((Date.now() - ts) / 864e5); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d + 'd ago'; };
 const when = ts => new Date(ts).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -386,14 +414,34 @@ function renderDay() {
 }
 
 // ---------- render: prayer bank + settings ----------
+function sortItems(list, how) {
+  const by = {
+    az: (a, b) => a.name.localeCompare(b.name),
+    least: (a, b) => lastPrayed(a.id) - lastPrayed(b.id) || a.name.localeCompare(b.name),
+    recent: (a, b) => lastPrayed(b.id) - lastPrayed(a.id) || a.name.localeCompare(b.name),
+    most30: (a, b) => count30(b.id) - count30(a.id) || a.name.localeCompare(b.name),
+    added: (a, b) => (b.created || 0) - (a.created || 0)
+  };
+  return [...list].sort(by[how] || by.az);
+}
 function renderBank() {
   $('cattabs').innerHTML = CATS.map(([c, label]) => `<button data-cat="${c}" class="${c === catView ? 'on' : ''}">${ico(c)} ${label} <span class="sm">${inCat(c).length}</span></button>`).join('');
   $('cols').innerHTML = CATS.map(([c, label]) => {
-    const list = inCat(c).sort((a, b) => a.name.localeCompare(b.name));
+    const all = inCat(c), filt = P.ui.filt[c] || 'all', how = P.ui.sort[c] || 'az';
+    const used = TAGS[c].filter(t => all.some(i => i.tag === t)), untagged = all.filter(i => !i.tag).length;
+    const shown = sortItems(all.filter(i => filt === 'all' || (filt === '_none' ? !i.tag : i.tag === filt)), how);
+    const max = Math.max(1, ...all.map(i => count30(i.id)));
+    const chips = [['all', 'All', all.length], ...used.map(t => [t, t, all.filter(i => i.tag === t).length]), ...(untagged && untagged < all.length ? [['_none', 'No tag', untagged]] : [])];
     return `<div class="card col ${c === catView ? 'on' : ''}">
-      <div class="head"><h2 class="disp" style="display:flex;align-items:center;gap:8px">${ico(c)} ${label}</h2><span class="sm">${list.length}</span></div>
+      <div class="head"><h2 class="disp" style="display:flex;align-items:center;gap:8px">${ico(c)} ${label}</h2><span class="sm">${all.length}</span></div>
       <form class="addrow" data-add="${c}"><input placeholder="Add ${c === 'people' ? 'a person' : c === 'events' ? 'an event' : 'something personal'}…"><button class="btn">Add</button></form>
-      ${list.length ? list.map(i => `<div class="it" data-open="${i.id}"><span class="n">${esc(i.name)}${i.repeat ? `<span class="tag">↻ ${repeatLabel(i.repeat)}</span>` : ''}</span><span class="s">${prayedCount(i.id)}× · ${ago(lastPrayed(i.id))}</span></div>`).join('') : '<p class="empty">Nothing here yet.</p>'}
+      ${all.length ? `<div class="tools"><div class="chips">${chips.map(([v, l, n]) => `<button class="chip ${v === filt ? 'on' : ''}" data-filt="${c}|${esc(v)}">${esc(l)} <span>${n}</span></button>`).join('')}</div>
+        <select class="sortsel" data-sort="${c}" aria-label="Sort">${SORTS.map(([v, l]) => `<option value="${v}" ${v === how ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
+      ${shown.length ? shown.map(i => { const n = count30(i.id); return `<div class="it" data-open="${i.id}" title="Last prayed ${ago(lastPrayed(i.id))}">
+        <span class="n">${esc(i.name)}${i.tag ? `<span class="ttag">${esc(i.tag)}</span>` : ''}${i.repeat ? `<span class="tag">↻ ${repeatLabel(i.repeat)}</span>` : ''}</span>
+        <span class="heat" aria-label="${n} prayers in 30 days"><span class="heatbar"><span style="width:${n / max * 100}%"></span></span><span class="heatn">${n}</span></span></div>`; }).join('')
+        : `<p class="empty">${all.length ? 'Nothing with this tag.' : 'Nothing here yet.'}</p>`}
+      ${all.length ? '<p class="sm heatkey">Bar = prayers in the last 30 days</p>' : ''}
     </div>`;
   }).join('');
 }
@@ -407,10 +455,10 @@ function render() {
   renderToday(); renderChart(); renderDay(); renderBank(); renderSettings();
 }
 
-// ---------- item sheet ----------
-let openId = null, delArmed = false;
-function renderRepeat(it) {
-  const r = it.repeat, type = r ? r.type : '';
+// ---------- item sheet (existing item or a new draft) ----------
+let cur = null, isDraft = false, delArmed = false;
+function renderRepeat() {
+  const r = cur.repeat, type = r ? r.type : '';
   document.querySelectorAll('#repSeg button').forEach(b => b.classList.toggle('on', b.dataset.rep === type));
   const o = $('repOpt');
   if (type === 'weekly') o.innerHTML = `Every <select id="repDow">${DOW.map((d, i) => `<option value="${i}" ${i === r.dow ? 'selected' : ''}>${d}</option>`).join('')}</select>`;
@@ -420,33 +468,57 @@ function renderRepeat(it) {
   const phrase = !r ? '' : r.type === 'daily' ? 'every day' : r.type === 'weekly' ? 'every ' + DOW[r.dow] : r.type === 'monthly' ? `on the ${ord(r.dom)} of every month${r.dom > 28 ? ' (or the last day of shorter months)' : ''}` : 'once, on ' + nice(r.date);
   $('repHint').textContent = r ? `Shows up on your prayer list ${phrase}.` : 'Off: this item only comes up in the random picks.';
 }
-function openSheet(id) {
-  const it = getItem(id); if (!it) return;
-  openId = id; delArmed = false;
-  $('shDel').textContent = 'Remove'; $('shDel').classList.remove('danger');
-  $('shName').textContent = it.name;
-  $('shMeta').innerHTML = `${ico(it.cat)} ${catName(it.cat)} · prayed ${prayedCount(id)}× · last ${ago(lastPrayed(id))}`;
-  $('shNote').placeholder = `Write a prayer for ${it.name}…`;
-  renderRepeat(it);
-  const hist = P.entries.filter(e => e.itemId === id && e.type !== 'answered').sort((a, b) => b.ts - a.ts);
-  $('shHist').innerHTML = hist.length ? hist.map(e => `<li><span class="when">${when(e.ts)}</span>${e.type === 'note' ? esc(e.text) : '✓ Prayed'}</li>`).join('') : '<li class="sm">No prayers yet.</li>';
-  document.body.classList.add('sheet-open');
+function renderTags() {
+  $('shTags').innerHTML = TAGS[cur.cat].map(t => `<button class="chip ${cur.tag === t ? 'on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('');
 }
-const closeSheet = () => { document.body.classList.remove('sheet-open'); $('shNote').value = ''; openId = null; };
+function fillSheet() {
+  delArmed = false;
+  $('shName').value = cur.name;
+  $('shMeta').innerHTML = isDraft ? `${ico(cur.cat)} ${{ people: 'New person', events: 'New event', personal: 'New personal item' }[cur.cat]}` : `${ico(cur.cat)} ${catName(cur.cat)} · ${count30(cur.id)} in 30 days · last ${ago(lastPrayed(cur.id))}`;
+  $('shNote').placeholder = isDraft ? 'Optional: write a first prayer…' : `Write a prayer for ${cur.name}…`;
+  $('shSave').textContent = isDraft ? 'Add to bank' : 'Save prayer';
+  $('shDel').textContent = isDraft ? 'Cancel' : 'Remove'; $('shDel').classList.remove('danger');
+  renderTags(); renderRepeat();
+  $('histSec').hidden = isDraft;
+  if (!isDraft) {
+    const hist = P.entries.filter(e => e.itemId === cur.id && e.type !== 'answered').sort((a, b) => b.ts - a.ts);
+    $('shHist').innerHTML = hist.length ? hist.map(e => `<li><span class="when">${when(e.ts)}</span>${e.type === 'note' ? esc(e.text) : '✓ Prayed'}</li>`).join('') : '<li class="sm">No prayers yet.</li>';
+  }
+}
+function openSheet(id) { const it = getItem(id); if (!it) return; cur = it; isDraft = false; fillSheet(); document.body.classList.add('sheet-open'); }
+function openDraft(cat, name) {
+  cur = { id: uid(), cat, name, created: Date.now(), repeat: null, tag: null }; isDraft = true;
+  fillSheet(); document.body.classList.add('sheet-open');
+}
+const closeSheet = () => { document.body.classList.remove('sheet-open'); $('shNote').value = ''; cur = null; isDraft = false; };
+const persist = () => { if (!isDraft) { saveP(); render(); } };
 $('shClose').onclick = closeSheet; $('sheetBg').onclick = closeSheet;
+$('shName').onchange = () => { const v = $('shName').value.trim(); if (!v) { $('shName').value = cur.name; return; } cur.name = v; persist(); };
+$('shTags').onclick = e => { const b = e.target.closest('[data-tag]'); if (!b) return; cur.tag = cur.tag === b.dataset.tag ? null : b.dataset.tag; renderTags(); persist(); };
 $('shSave').onclick = () => {
-  const text = $('shNote').value.trim(); if (!openId) return;
-  if (text) addEntry(openId, 'note', text);
-  if (!isDone(openId, today())) addEntry(openId, 'prayed');
-  saveP(); $('shNote').value = ''; render(); openSheet(openId);
+  if (!cur) return;
+  const nm = $('shName').value.trim(); if (!nm) { $('shName').focus(); return; } cur.name = nm;
+  const text = $('shNote').value.trim();
+  if (isDraft) {
+    P.items.push(cur); isDraft = false;
+    if (text) { addEntry(cur.id, 'note', text); addEntry(cur.id, 'prayed'); }
+    catView = cur.cat; saveP(); render(); closeSheet();
+    const again = document.querySelector(`[data-add="${catView}"] input`); if (again) again.focus();
+    return;
+  }
+  if (text) addEntry(cur.id, 'note', text);
+  if (!isDone(cur.id, today())) addEntry(cur.id, 'prayed');
+  saveP(); $('shNote').value = ''; render(); fillSheet();
 };
 $('shDel').onclick = () => {
+  if (isDraft) { closeSheet(); return; }
   if (!delArmed) { delArmed = true; $('shDel').textContent = 'Tap again to remove'; $('shDel').classList.add('danger'); return; }
-  P.items = P.items.filter(i => i.id !== openId);
-  for (const k in P.daily) P.daily[k].ids = P.daily[k].ids.filter(id => id !== openId);
+  const id = cur.id;
+  P.items = P.items.filter(i => i.id !== id);
+  for (const k in P.daily) P.daily[k].ids = P.daily[k].ids.filter(x => x !== id);
   saveP(); closeSheet(); render();   // past log entries are kept
 };
-function setRepeat(r) { const it = getItem(openId); if (!it) return; it.repeat = r; saveP(); renderRepeat(it); render(); }
+function setRepeat(r) { if (!cur) return; cur.repeat = r; renderRepeat(); persist(); }
 $('repSeg').onclick = e => {
   const b = e.target.closest('[data-rep]'); if (!b) return;
   const t = b.dataset.rep, now = new Date(today() + 'T12:00');
@@ -457,7 +529,7 @@ $('repSeg').onclick = e => {
   else if (t === 'once') setRepeat({ type: 'once', date: addDays(today(), 1) });
 };
 $('repOpt').onchange = e => {
-  const it = getItem(openId); if (!it || !it.repeat) return;
+  if (!cur || !cur.repeat) return;
   if (e.target.id === 'repDow') setRepeat({ type: 'weekly', dow: +e.target.value });
   if (e.target.id === 'repDom') setRepeat({ type: 'monthly', dom: +e.target.value });
   if (e.target.id === 'repDate' && e.target.value) setRepeat({ type: 'once', date: e.target.value });
@@ -471,6 +543,7 @@ document.addEventListener('click', e => {
   const chk = e.target.closest('[data-chk]'); if (chk) return togglePrayed(chk.dataset.chk);
   const op = e.target.closest('[data-open]'); if (op) return openSheet(op.dataset.open);
   const cat = e.target.closest('[data-cat]'); if (cat) { catView = cat.dataset.cat; renderBank(); return; }
+  const fl = e.target.closest('[data-filt]'); if (fl) { const [c, v] = fl.dataset.filt.split('|'); P.ui.filt[c] = v; saveP(); renderBank(); return; }
   const r = e.target.closest('#range [data-r]'); if (r) { range = r.dataset.r; renderChart(); return; }
   const day = e.target.closest('[data-day]'); if (day) { selDay = day.dataset.day; renderChart(); renderDay(); return; }
   const tab = e.target.closest('#tabs a');
@@ -478,12 +551,11 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-add]'); if (!f) return;
-  e.preventDefault(); const name = f.querySelector('input').value.trim(); if (!name) return;
-  P.items.push({ id: uid(), cat: f.dataset.add, name, created: Date.now(), repeat: null });
-  saveP(); catView = f.dataset.add; render();
-  const again = document.querySelector(`[data-add="${f.dataset.add}"] input`); if (again) again.focus();
+  e.preventDefault(); const inp = f.querySelector('input'), name = inp.value.trim(); if (!name) return;
+  inp.value = ''; inp.blur(); openDraft(f.dataset.add, name);
 });
 document.addEventListener('change', e => {
+  const so = e.target.closest('[data-sort]'); if (so) { P.ui.sort[so.dataset.sort] = so.value; saveP(); renderBank(); return; }
   const s = e.target.closest('[data-set]');
   if (s) { P.settings[s.dataset.set] = +s.value; generate(true); render(); return; }
   if (e.target.id === 'dateSearch' && e.target.value) {
