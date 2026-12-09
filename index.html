@@ -146,7 +146,12 @@ ul{list-style:none}
 .logli .note .tx{flex:1;min-width:0}
 .ledit{margin-left:26px}.ledit textarea.field{margin-top:6px;min-height:70px}
 /* quick add */
-.hright{display:flex;align-items:center;gap:10px}
+.tleft{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qfoot{justify-content:center;margin-top:12px}
+.qfoot .qadd{width:40px;height:40px;font-size:26px}
+.qact{align-items:center}
+.qprayed{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:15px;cursor:pointer}
+.qprayed input{width:20px;height:20px;accent-color:#1d1d1b}
 .qadd{width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--card);border:0;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:2px}
 .qtitle{width:100%;margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-weight:600;outline:none}
 .qtitle::placeholder{color:var(--mute);font-weight:400}
@@ -208,10 +213,10 @@ textarea.field::placeholder{color:var(--mute)}
 
 <section id="s-prayer">
   <div class="card">
-    <div class="head"><h2 class="disp">Today</h2><div class="hright"><span class="sm" id="dprog"></span><button class="qadd" id="qaBtn" aria-label="Quick add a prayer">+</button></div></div>
+    <div class="head"><div class="tleft"><h2 class="disp">Today</h2><span class="sm">New picks every morning at 6am</span></div><span class="sm" id="dprog"></span></div>
     <div class="prog"><div id="dbar" style="width:0"></div></div>
     <div id="daily"></div>
-    <div class="dfoot"><span class="sm">New picks every morning at 6am</span><button class="ghost" id="shuffle">↻ Reshuffle</button></div>
+    <div class="dfoot qfoot"><button class="qadd" id="qaBtn" aria-label="Quick add a prayer">+</button></div>
   </div>
 
   <div class="card">
@@ -294,7 +299,7 @@ textarea.field::placeholder{color:var(--mute)}
     <div class="qcats" id="qaCats"></div>
     <div><div class="chips wrap" id="qaTags"></div><div id="qaDateWrap" hidden><h4 class="disp">Event date</h4><input type="date" class="datein" id="qaDate"></div></div>
   </div>
-  <div class="actions"><button class="ghost" id="qaCancel">Cancel</button><button class="btn" id="qaSave">Add to today</button></div>
+  <div class="actions qact"><label class="qprayed"><input type="checkbox" id="qaPrayed"> Mark as prayed</label><button class="ghost" id="qaCancel">Cancel</button><button class="btn" id="qaSave">Add</button></div>
 </div>
 
 <nav class="tabbar" id="tabs">
@@ -420,7 +425,7 @@ function renderToday() {
   const d = $('daily');
   const left = ids.filter(id => !isDone(id, k));
   if (!P.items.length) d.innerHTML = '<p class="empty">Open the <b>Prayer bank</b> to add people, events and personal items. Your daily list builds itself from them.</p>';
-  else if (!ids.length) d.innerHTML = '<p class="empty">Nothing picked yet. Add more to your Prayer bank or tap Reshuffle.</p>';
+  else if (!ids.length) d.innerHTML = '<p class="empty">Nothing picked yet. Tap + below or add to your Prayer bank.</p>';
   else if (!left.length) d.innerHTML = '<p class="empty">All prayed for today ✓ See them in the Log below.</p>';
   else d.innerHTML = CATS.map(([c, label]) => {
     const rows = left.filter(id => getItem(id).cat === c); if (!rows.length) return '';
@@ -644,7 +649,7 @@ function renderQA() {
 }
 function openQA() {
   Object.assign(QA, { cat: null, tag: null, rep: '' });
-  $('qaTitle').value = ''; $('qaNote').value = ''; $('qaDate').value = '';
+  $('qaTitle').value = ''; $('qaNote').value = ''; $('qaDate').value = ''; $('qaPrayed').checked = false;
   renderQA(); document.body.classList.add('qa-open'); setTimeout(() => $('qaTitle').focus(), 50);
 }
 const closeQA = () => document.body.classList.remove('qa-open');
@@ -663,6 +668,7 @@ $('qaSave').onclick = () => {
   P.items.push(it);
   const k = today(); (P.daily[k] ||= { ids: [], ts: Date.now() }).ids.push(it.id);
   const note = $('qaNote').value.trim(); if (note) addEntry(it.id, 'note', note);
+  if ($('qaPrayed').checked) addEntry(it.id, 'prayed');
   saveP(); closeQA(); render();
 };
 
@@ -718,7 +724,6 @@ function showSection(s) {
   window.scrollTo(0, 0);
 }
 showSection(location.hash.slice(1));
-$('shuffle').onclick = () => { generate(true); render(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('sheet-open') && !document.body.classList.contains('qa-open') && !editNote) render(); });
 
 if (MIGRATED) { tidy(); generate(true); }
