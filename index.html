@@ -308,7 +308,7 @@ textarea.field::placeholder{color:var(--mute)}
     <div class="rephint" id="repHint"></div>
   </div>
   <textarea class="field" id="shNote" placeholder="Write a prayer…"></textarea>
-  <div class="actions"><button class="ghost" id="shDel">Remove</button><button class="btn" id="shSave">Save prayer</button></div>
+  <div class="actions qact"><label class="qprayed"><input type="checkbox" id="shPrayed"> Mark as prayed</label><button class="ghost" id="shDel">Remove</button><button class="btn" id="shSave">Save note</button></div>
   <div class="sec hist" id="histSec"><h4 class="disp">History</h4><ul id="shHist"></ul></div>
 </div>
 
@@ -638,7 +638,8 @@ function fillSheet() {
   $('shMeta').innerHTML = isDraft ? `${ico(cur.cat)} ${{ people: 'New person', events: 'New event', personal: 'New personal item' }[cur.cat]}` : `${ico(cur.cat)} ${catName(cur.cat)} · ${count30(cur.id)} in 30 days · last ${ago(lastPrayed(cur.id))}`;
   $('shNote').placeholder = 'Note (optional)…';
   if (!isDraft) { const pr = prayedOn(cur.id, today()); $('shNote').value = pr ? (pr.text || '') : (cur.pending || ''); }
-  $('shSave').textContent = isDraft ? 'Add to bank' : 'Save prayer';
+  $('shSave').textContent = isDraft ? 'Add to list' : 'Save note';
+  $('shPrayed').checked = !isDraft && !!prayedOn(cur.id, today());
   $('shDel').textContent = isDraft ? 'Cancel' : 'Remove'; $('shDel').classList.remove('danger');
   renderTags(); renderRepeat();
   $('dateSec').hidden = cur.cat !== 'events'; $('shDate').value = cur.date || '';
@@ -665,14 +666,14 @@ $('shSave').onclick = () => {
   const text = $('shNote').value.trim();
   if (isDraft) {
     P.items.push(cur); isDraft = false;
-    if (text) addEntry(cur.id, 'prayed', text);
+    if ($('shPrayed').checked) addEntry(cur.id, 'prayed', text); else if (text) cur.pending = text;
     catView = cur.cat; saveP(); render(); closeSheet();
     const again = document.querySelector(`[data-add="${catView}"] input`); if (again) again.focus();
     return;
   }
   const pr = prayedOn(cur.id, today());
-  if (pr) pr.text = text; else addEntry(cur.id, 'prayed', text);
-  delete cur.pending;
+  if ($('shPrayed').checked) { if (pr) pr.text = text; else addEntry(cur.id, 'prayed', text); delete cur.pending; }
+  else { if (pr) P.entries = P.entries.filter(e => e !== pr); if (text) cur.pending = text; else delete cur.pending; }
   saveP(); closeSheet(); render();
 };
 $('shDel').onclick = () => {
