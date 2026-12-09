@@ -8,35 +8,121 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Hub">
 <meta name="theme-color" content="#0f172a">
-<title>Mark's Hub</title>
+<title>Today · Mark's Hub</title>
+<link rel="stylesheet" href="hub.css">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0f172a;color:#f1f5f9;min-height:100vh;padding:calc(env(safe-area-inset-top) + 24px) 20px 40px}
-h1{font-size:28px;font-weight:700}
-#date{color:#94a3b8;margin:4px 0 24px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.tile{background:#1e293b;border:1px solid #334155;border-radius:18px;padding:20px 16px;min-height:120px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
-.tile:active{transform:scale(.97)}
-.icon{font-size:30px}
-.name{font-weight:600;font-size:17px}
-.sub{font-size:13px;color:#94a3b8}
-.wide{grid-column:span 2}
+.calnote{color:var(--mute);font-size:13px;padding:10px 4px 2px;border-top:1px dashed var(--line);margin-top:4px}
+.week{display:flex;gap:8px;align-items:flex-end;height:130px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;text-decoration:none}
+.bar{width:100%;max-width:38px;border-radius:7px;display:flex;flex-direction:column-reverse;overflow:hidden;background:var(--field);min-height:4px}
+.bar .o{background:var(--accent)}.bar .d{background:var(--ok)}
+.cnt{font-size:12px;color:var(--mute);min-height:14px}
+.lbl{font-size:12px;color:var(--mute)}
+.day.today .lbl{color:var(--text);font-weight:700}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fab{position:fixed;right:max(20px,calc(50% - 340px));bottom:calc(env(safe-area-inset-bottom) + 82px);width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#0f172a;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);z-index:40}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(100%);transition:transform .25s;z-index:70}
+.open .sheet-bg{opacity:1;pointer-events:auto}
+.open .sheet{transform:none}
+.sheet h3{font-size:17px;margin-bottom:12px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
 </style>
 </head>
 <body>
 <h1 id="greet">Hi, Mark</h1>
-<p id="date"></p>
-<div class="grid">
-  <a class="tile" href="tasks.html"><span class="icon">✅</span><span class="name">Tasks</span><span class="sub">Priorities &amp; time</span></a>
-  <a class="tile" href="#"><span class="icon">🧠</span><span class="name">Whiteboard</span><span class="sub">Ideas &amp; notes</span></a>
-  <a class="tile" href="#"><span class="icon">📈</span><span class="name">Data Trends</span><span class="sub">My numbers</span></a>
-  <a class="tile" href="#"><span class="icon">📚</span><span class="name">Learning</span><span class="sub">Education &amp; news</span></a>
-  <a class="tile wide" href="#"><span class="icon">✨</span><span class="name">Other</span><span class="sub">Everything else</span></a>
+<p class="sub" id="date"></p>
+
+<div class="card">
+  <h2><span>⭐ Big 3</span><span id="bigCount"></span></h2>
+  <ul id="big"></ul>
 </div>
+
+<div class="card">
+  <h2><span>Today</span><a href="tasks.html">All tasks ›</a></h2>
+  <ul id="agenda"></ul>
+  <div class="calnote">📅 Google Calendar events will show here once connected.</div>
+</div>
+
+<div class="card">
+  <h2><span>This week</span><span id="weekTotal"></span></h2>
+  <div class="week" id="week"></div>
+  <div class="legend"><span><i style="background:var(--accent)"></i>Open</span><span><i style="background:var(--ok)"></i>Done</span></div>
+</div>
+
+<button class="fab" id="fab" aria-label="Quick add">+</button>
+<div class="sheet-bg" id="sheetBg"></div>
+<form class="sheet" id="sheet" autocomplete="off">
+  <h3>Quick add task</h3>
+  <input class="field" type="text" id="qTitle" placeholder="What needs to get done?" required>
+  <div class="row">
+    <select id="qPriority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+    <select id="qArea"><option>Work</option><option>Personal</option><option>Family</option><option>Other</option></select>
+    <input type="date" id="qDue">
+  </div>
+  <div class="actions"><button type="button" class="ghost" id="qCancel">Cancel</button><button class="btn" type="submit">Add</button></div>
+</form>
+
+<script src="hub.js"></script>
 <script>
-const d=new Date(),h=d.getHours();
-document.getElementById('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Mark';
-document.getElementById('date').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+Hub.nav('today');
+const $ = id => document.getElementById(id);
+
+function onChange(reason) {
+  if (reason === 'limit') { const c = $('bigCount'); c.textContent = 'Max 3 — unstar one first'; c.style.color = 'var(--hi)'; setTimeout(render, 1600); return; }
+  render();
+}
+
+function render() {
+  const now = new Date(), h = now.getHours(), td = Hub.today(), T = Hub.tasks;
+  $('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Mark';
+  $('date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+  // Big 3
+  const big = Hub.sort(T.filter(t => t.star && !t.done)), bl = $('big'); bl.innerHTML = '';
+  const bc = $('bigCount'); bc.style.color = ''; bc.textContent = big.length + '/3';
+  if (!big.length) bl.innerHTML = '<li class="empty">No Big 3 yet. Tap ★ on a task below or in <a href="tasks.html">Tasks</a>.</li>';
+  big.forEach(t => bl.appendChild(Hub.item(t, onChange)));
+
+  // Today: due today or overdue, not already in Big 3
+  const ag = Hub.sort(T.filter(t => !t.done && !t.star && t.due && t.due <= td)), al = $('agenda'); al.innerHTML = '';
+  if (!ag.length) al.innerHTML = '<li class="empty">Nothing else due today.</li>';
+  ag.forEach(t => al.appendChild(Hub.item(t, onChange)));
+
+  // This week: tasks due per day for the next 7 days
+  const days = [...Array(7)].map((_, i) => {
+    const d = Hub.addDays(td, i);
+    const due = T.filter(t => t.due === d);
+    return { d, open: due.filter(t => !t.done).length, done: due.filter(t => t.done).length };
+  });
+  const max = Math.max(3, ...days.map(x => x.open + x.done)), H = 90;
+  $('week').innerHTML = days.map((x, i) => {
+    const lbl = i === 0 ? 'Today' : new Date(x.d + 'T00:00').toLocaleDateString('en-US', { weekday: 'short' });
+    const tot = x.open + x.done;
+    return `<a class="day ${i === 0 ? 'today' : ''}" href="tasks.html">
+      <span class="cnt">${tot || ''}</span>
+      <div class="bar" style="height:${Math.max(4, tot / max * H)}px">
+        <div class="d" style="height:${x.done / max * H}px"></div><div class="o" style="height:${x.open / max * H}px"></div>
+      </div><span class="lbl">${lbl}</span></a>`;
+  }).join('');
+  const wk = days.reduce((s, x) => s + x.open, 0);
+  $('weekTotal').textContent = wk + ' open';
+}
+
+// Quick add sheet
+const openSheet = () => { $('qDue').value = Hub.today(); document.body.classList.add('open'); setTimeout(() => $('qTitle').focus(), 250); };
+const closeSheet = () => { document.body.classList.remove('open'); $('qTitle').blur(); };
+$('fab').onclick = openSheet; $('sheetBg').onclick = closeSheet; $('qCancel').onclick = closeSheet;
+$('sheet').onsubmit = e => {
+  e.preventDefault(); const title = $('qTitle').value.trim(); if (!title) return;
+  Hub.add({ title, priority: $('qPriority').value, area: $('qArea').value, due: $('qDue').value });
+  $('qTitle').value = ''; $('qPriority').value = 'Medium'; closeSheet(); render();
+};
+
+render();
+// Refresh when coming back to the app (e.g., after midnight or from another tab)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) location.reload(); });
 </script>
 </body>
 </html>

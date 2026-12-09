@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="theme-color" content="#0f172a">
+<title>Calendar · Mark's Hub</title>
+<link rel="stylesheet" href="hub.css">
+<style>
+.soon li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.soon li:last-child{border-bottom:0}
+.soon span{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+</style>
+</head>
+<body>
+<h1>Calendar</h1>
+<p class="sub">Coming next</p>
+<div class="card soon">
+  <h2><span>What's planned</span></h2>
+  <ul>
+    <li>🗓️ Year view<span>Timeline of annual, twice-yearly and recurring tasks</span></li>
+    <li>📅 Month, Week & Day views<span>Tap to zoom in from year to day</span></li>
+    <li>📊 Tasks-per-day chart<span>See busy days at a glance</span></li>
+    <li>🔗 Google Calendar<span>Your Gmail calendars, viewable and editable here</span></li>
+  </ul>
+</div>
+<script src="hub.js"></script>
+<script>Hub.nav('calendar');</script>
+</body>
+</html>

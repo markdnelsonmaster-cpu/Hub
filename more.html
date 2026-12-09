@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="theme-color" content="#0f172a">
+<title>More · Mark's Hub</title>
+<link rel="stylesheet" href="hub.css">
+<style>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 16px;min-height:120px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;position:relative}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:30px}
+.tile .name{font-weight:600;font-size:17px}
+.tile .desc{font-size:13px;color:var(--mute)}
+.tile .soon{position:absolute;top:12px;right:12px;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+</style>
+</head>
+<body>
+<h1>More</h1>
+<p class="sub">Everything else in your Hub</p>
+<div class="grid">
+  <a class="tile" href="#"><span class="soon">Soon</span><span class="ic">🧠</span><span class="name">Whiteboard</span><span class="desc">Ideas &amp; notes</span></a>
+  <a class="tile" href="#"><span class="soon">Soon</span><span class="ic">📈</span><span class="name">Data Trends</span><span class="desc">My numbers</span></a>
+  <a class="tile" href="#"><span class="soon">Soon</span><span class="ic">📚</span><span class="name">Learning</span><span class="desc">Education &amp; news</span></a>
+  <a class="tile" href="#"><span class="soon">Soon</span><span class="ic">✨</span><span class="name">Other</span><span class="desc">Everything else</span></a>
+</div>
+<script src="hub.js"></script>
+<script>Hub.nav('more');</script>
+</body>
+</html>
