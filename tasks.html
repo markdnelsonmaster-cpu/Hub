@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hub">
+<meta name="theme-color" content="#0f172a">
+<title>Tasks · Mark's Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#f1f5f9;--mute:#94a3b8;--hi:#f87171;--med:#fbbf24;--low:#60a5fa;--ok:#34d399;--accent:#818cf8}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:calc(env(safe-area-inset-top) + 16px) 16px 60px;max-width:720px;margin:0 auto}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.back{text-decoration:none;color:var(--accent);font-size:16px;padding:6px 0}
+h1{font-size:28px;font-weight:700;margin-top:6px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:10px;display:flex;justify-content:space-between}
+input,select,button{font:inherit;color:var(--text)}
+.add input[type=text]{width:100%;background:#0b1222;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.row select,.row input[type=date]{flex:1;min-width:0;background:#0b1222;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.btn{background:var(--accent);border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;color:#0f172a}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tab{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--mute)}
+.tab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.tab .n{opacity:.7;margin-left:4px}
+ul{list-style:none}
+li.task{display:flex;align-items:flex-start;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+li.task:last-child{border-bottom:0}
+.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:transparent;flex-shrink:0;cursor:pointer;margin-top:1px}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.done .tt{text-decoration:line-through;color:var(--mute)}
+.body{flex:1;min-width:0}
+.tt{font-size:16px;word-wrap:break-word}
+.meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;background:#0b1222;color:var(--mute)}
+.p-High{color:var(--hi)}.p-Medium{color:var(--med)}.p-Low{color:var(--low)}
+.over{color:var(--hi)}
+.icon{background:none;border:0;font-size:18px;cursor:pointer;opacity:.5;padding:2px 4px;color:var(--text)}
+.icon:hover,.icon.on{opacity:1}
+.star.on{color:#fbbf24}
+.empty{color:var(--mute);text-align:center;padding:20px 0;font-size:14px}
+.foot{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);cursor:pointer}
+.note{color:var(--mute);font-size:12px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="./">‹ Hub</a></div>
+<h1>Tasks</h1>
+<p class="sub" id="date"></p>
+
+<div class="card">
+  <h2><span>⭐ Today's Big 3</span><span id="bigCount"></span></h2>
+  <ul id="big"></ul>
+</div>
+
+<form class="card add" id="addForm" autocomplete="off">
+  <input type="text" id="title" placeholder="Add a task…" required>
+  <div class="row">
+    <select id="priority"><option>High</option><option selected>Medium</option><option>Low</option></select>
+    <select id="area"><option>Work</option><option>Personal</option><option>Family</option><option>Other</option></select>
+    <input type="date" id="due">
+    <button class="btn" type="submit">Add</button>
+  </div>
+</form>
+
+<div class="tabs" id="tabs"></div>
+<div class="card"><ul id="list"></ul></div>
+
+<div class="foot">
+  <button class="ghost" id="exportBtn">Back up tasks</button>
+  <button class="ghost" id="importBtn">Restore backup</button>
+  <input type="file" id="importFile" accept="application/json" hidden>
+</div>
+<p class="note">Tasks are saved on this device. Use "Back up tasks" now and then.</p>
+
+<script>
+const KEY='hub.tasks.v1';
+const PRI={High:0,Medium:1,Low:2};
+let tasks=load(), view='today';
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}}
+function todayStr(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function fmtDue(s){if(!s)return'';const t=todayStr();if(s===t)return'Today';const d=new Date(s+'T00:00');const diff=Math.round((d-new Date(t+'T00:00'))/864e5);if(diff===1)return'Tomorrow';if(diff===-1)return'Yesterday';return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function sorted(arr){return [...arr].sort((a,b)=>(a.done-b.done)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||(PRI[a.priority]-PRI[b.priority]))}
+
+const VIEWS={
+  today:{label:'Today',f:t=>!t.done&&(t.star||(t.due&&t.due<=todayStr()))},
+  upcoming:{label:'Upcoming',f:t=>!t.done&&t.due&&t.due>todayStr()},
+  all:{label:'All open',f:t=>!t.done},
+  done:{label:'Done',f:t=>t.done}
+};
+
+function item(t){
+  const li=document.createElement('li');li.className='task'+(t.done?' done':'');
+  const over=t.due&&!t.done&&t.due<todayStr();
+  li.innerHTML=`<button class="chk" aria-label="Complete"></button>
+  <div class="body"><div class="tt"></div><div class="meta">
+    <span class="chip p-${t.priority}">● ${t.priority}</span>
+    <span class="chip">${t.area}</span>
+    ${t.due?`<span class="chip ${over?'over':''}">${over?'Overdue · ':''}${fmtDue(t.due)}</span>`:''}
+  </div></div>
+  <button class="icon star ${t.star?'on':''}" aria-label="Big 3">★</button>
+  <button class="icon del" aria-label="Delete">✕</button>`;
+  li.querySelector('.tt').textContent=t.title;
+  li.querySelector('.chk').onclick=()=>{t.done=!t.done;t.doneAt=t.done?Date.now():null;if(t.done)t.star=false;save();render()};
+  li.querySelector('.star').onclick=()=>{if(!t.star&&tasks.filter(x=>x.star&&!x.done).length>=3){flash();return}t.star=!t.star;save();render()};
+  li.querySelector('.del').onclick=()=>{tasks=tasks.filter(x=>x!==t);save();render()};
+  return li;
+}
+function flash(){const c=document.getElementById('bigCount');c.textContent='Max 3 — unstar one first';c.style.color='var(--hi)';setTimeout(render,1600)}
+
+function render(){
+  document.getElementById('date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  const big=tasks.filter(t=>t.star&&!t.done), bl=document.getElementById('big');bl.innerHTML='';
+  const bc=document.getElementById('bigCount');bc.style.color='';bc.textContent=big.length+'/3';
+  if(!big.length)bl.innerHTML='<li class="empty">Tap ★ on a task to make it one of today\'s top 3.</li>';
+  sorted(big).forEach(t=>bl.appendChild(item(t)));
+  const tabs=document.getElementById('tabs');tabs.innerHTML='';
+  for(const k in VIEWS){const b=document.createElement('button');b.className='tab'+(k===view?' on':'');
+    b.innerHTML=`${VIEWS[k].label}<span class="n">${tasks.filter(VIEWS[k].f).length}</span>`;
+    b.onclick=()=>{view=k;render()};tabs.appendChild(b)}
+  const list=document.getElementById('list');list.innerHTML='';
+  let rows=tasks.filter(VIEWS[view].f);
+  rows=view==='done'?rows.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)):sorted(rows);
+  if(!rows.length)list.innerHTML=`<li class="empty">${view==='today'?'Nothing due today. Nice.':'Nothing here yet.'}</li>`;
+  rows.forEach(t=>list.appendChild(item(t)));
+}
+
+document.getElementById('addForm').onsubmit=e=>{
+  e.preventDefault();const title=document.getElementById('title').value.trim();if(!title)return;
+  tasks.push({id:Date.now(),title,priority:document.getElementById('priority').value,area:document.getElementById('area').value,due:document.getElementById('due').value||'',star:false,done:false,created:Date.now()});
+  save();document.getElementById('title').value='';document.getElementById('due').value='';render();
+};
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(tasks,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hub-tasks-'+todayStr()+'.json';a.click();
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d)){tasks=d;save();render()}}catch(err){}};r.readAsText(f);
+};
+render();
+</script>
+</body>
+</html>
