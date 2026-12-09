@@ -165,7 +165,7 @@ textarea.field::placeholder{color:var(--mute)}
   </div>
 
   <div class="card">
-    <div class="head"><h2 class="disp" id="dayTitle">Today</h2><input type="date" class="datein" id="dateSearch" aria-label="Search a date"></div>
+    <div class="head"><h2 class="disp" id="dayTitle">Log · Today</h2><input type="date" class="datein" id="dateSearch" aria-label="Search a date"></div>
     <ul id="dayLog"></ul>
   </div>
 </section>
@@ -375,7 +375,7 @@ function renderChart() {
 // ---------- render: day log ----------
 function renderDay() {
   const k = selDay || today();
-  $('dayTitle').textContent = k === today() ? 'Today' : longDate(k);
+  $('dayTitle').textContent = 'Log · ' + (k === today() ? 'Today' : longDate(k));
   $('dateSearch').value = k; $('dateSearch').max = today();
   const es = P.entries.filter(e => dayKey(e.ts) === k && e.type !== 'answered').sort((a, b) => a.ts - b.ts), groups = {};
   for (const e of es) (groups[e.itemId] ||= { name: (getItem(e.itemId) || e).name, cat: (getItem(e.itemId) || e).cat, list: [] }).list.push(e);
