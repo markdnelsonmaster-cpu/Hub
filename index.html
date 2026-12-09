@@ -32,13 +32,16 @@ ul{list-style:none}
 .empty{color:var(--mute);text-align:center;padding:16px 0;font-size:14px}
 
 /* header */
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.top{margin-bottom:16px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hbtns{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.hbtns .btn{display:flex;align-items:center;justify-content:center;gap:7px;min-width:150px;padding:9px 16px}
 .brand{display:flex;align-items:center;gap:12px}
 .brand img{width:44px;height:44px;border-radius:11px;box-shadow:var(--shadow)}
 .brand h1{font-size:26px;line-height:1}
 .brand .sm{margin-top:3px;font-size:13px}
-.verse{color:var(--mute);font-size:13px;font-style:italic;max-width:430px;text-align:right;line-height:1.4}
-@media(max-width:760px){.top{flex-direction:column;align-items:flex-start;gap:10px}.verse{text-align:left}}
+.verse{color:var(--mute);font-size:13px;font-style:italic;line-height:1.4;margin-top:10px}
+@media(max-width:420px){.hbtns .btn{min-width:0;font-size:13px;padding:8px 12px}.brand h1{font-size:22px}.brand img{width:38px;height:38px}}
 
 /* cards, buttons */
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow)}
@@ -163,13 +166,16 @@ textarea.field::placeholder{color:var(--mute)}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="icon-192.png" alt=""><div><h1 class="disp">Whitewing</h1><div class="sm" id="date"></div></div></div>
+  <div class="toprow">
+    <div class="brand"><img src="icon-192.png" alt=""><div><h1 class="disp">Whitewing</h1><div class="sm" id="date"></div></div></div>
+    <div class="hbtns"><button class="btn" id="bankBtn">Prayer Bank ›</button><button class="btn" id="setBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Settings</button></div>
+  </div>
   <p class="verse">“…he shall teach you all things, and bring all things to your remembrance.” — John 14:26 (KJV)</p>
 </header>
 
 <section id="s-prayer">
   <div class="card">
-    <div class="head"><h2 class="disp">Today</h2><span class="sm" id="dprog"></span><button class="btn" id="bankBtn">Prayer bank ›</button></div>
+    <div class="head"><h2 class="disp">Today</h2><span class="sm" id="dprog"></span></div>
     <div class="prog"><div id="dbar" style="width:0"></div></div>
     <div id="daily"></div>
     <div class="dfoot"><span class="sm">New picks every morning at 6am</span><button class="ghost" id="shuffle">↻ Reshuffle</button></div>
@@ -203,14 +209,20 @@ textarea.field::placeholder{color:var(--mute)}
     <ul><li>— Daily verse or challenge</li><li>— Someone to encourage today</li></ul>
   </div>
 </section>
-<section id="s-settings" hidden>
-  <div class="card">
+
+
+<!-- Settings -->
+<div class="bank" id="setPanel">
+  <div class="bank-in">
+    <div class="head"><h2 class="disp">Settings</h2><button class="ghost" id="setClose">Done</button></div>
+    <div class="card">
     <div class="head"><h2 class="disp">Daily prayer list</h2></div>
     <p class="sm" style="margin-bottom:6px">How many items to pick at random each day. Repeating items show up on top of these.</p>
     <div id="settings"></div>
     <p class="sm" style="margin-top:10px">A new list is picked every morning at 6am. Changes apply to today's list right away.</p>
   </div>
-</section>
+  </div>
+</div>
 
 <!-- Prayer bank -->
 <div class="bank" id="bank">
@@ -241,7 +253,6 @@ textarea.field::placeholder{color:var(--mute)}
   <a href="#prayer" data-s="prayer" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3-6 8-10 18-12-2 3-4 5-7 6 3 0 5-.5 7-2-2 4-5 6-9 7 2 .5 4 .5 6-.5-3 3-8 4-15 1.5z"/></svg>Pray</a>
   <a href="#quiet" data-s="quiet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Quiet Time</a>
   <a href="#encourage" data-s="encourage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M2 17h20M6.5 17a5.5 5.5 0 0 1 11 0M5 21h14"/></svg>Encourage</a>
-  <a href="#settings" data-s="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 
 <script>
@@ -538,6 +549,8 @@ $('repOpt').onchange = e => {
 // ---------- events ----------
 $('bankBtn').onclick = () => $('bank').classList.add('open');
 $('bankClose').onclick = () => $('bank').classList.remove('open');
+$('setBtn').onclick = () => $('setPanel').classList.add('open');
+$('setClose').onclick = () => $('setPanel').classList.remove('open');
 document.addEventListener('click', e => {
   if (e.target.closest('#sheet')) return;
   const chk = e.target.closest('[data-chk]'); if (chk) return togglePrayed(chk.dataset.chk);
@@ -565,9 +578,9 @@ document.addEventListener('change', e => {
   }
 });
 function showSection(s) {
-  if (!['prayer', 'quiet', 'encourage', 'settings'].includes(s)) s = 'prayer';
+  if (!['prayer', 'quiet', 'encourage'].includes(s)) s = 'prayer';
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.s === s));
-  ['prayer', 'quiet', 'encourage', 'settings'].forEach(x => $('s-' + x).hidden = x !== s);
+  ['prayer', 'quiet', 'encourage'].forEach(x => $('s-' + x).hidden = x !== s);
   window.scrollTo(0, 0);
 }
 showSection(location.hash.slice(1));
