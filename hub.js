@@ -46,11 +46,12 @@ const Hub = (() => {
   const ICONS = {
     today: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
     tasks: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',
+    abide: '<path d="M12 3v3M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M2 17h20M6.5 17a5.5 5.5 0 0 1 11 0M5 21h14"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     more: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'
   };
   function nav(active) {
-    const tabs = [['today', 'Today', './'], ['tasks', 'Tasks', 'tasks.html'], ['calendar', 'Calendar', 'calendar.html'], ['more', 'More', 'more.html']];
+    const tabs = [['today', 'Today', './'], ['tasks', 'Tasks', 'tasks.html'], ['abide', 'Abide', 'abide.html'], ['calendar', 'Calendar', 'calendar.html'], ['more', 'More', 'more.html']];
     const n = document.createElement('nav'); n.className = 'tabbar';
     n.innerHTML = tabs.map(([k, label, href]) =>
       `<a href="${href}" class="${k === active ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${label}</a>`).join('');
