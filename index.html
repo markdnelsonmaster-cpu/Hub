@@ -133,8 +133,7 @@ ul{list-style:none}
 .dd{position:relative}
 .ddbtn{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--text)}
 .ddbtn.act{background:var(--text);color:var(--card);border-color:var(--text)}
-.ddpanel{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:20;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:200px;max-height:320px;overflow-y:auto}
-.tools .dd:last-child .ddpanel{left:auto;right:0}
+.ddpanel{display:none;position:fixed;top:0;left:0;z-index:70;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:200px;max-height:320px;overflow-y:auto}
 .dd.open .ddpanel{display:block}
 .ddpanel label{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:15px;border-radius:6px;cursor:pointer}
 .ddpanel label:hover{background:var(--field)}
@@ -498,7 +497,19 @@ function renderBank() {
       ${all.length ? '<p class="sm heatkey">Bar = prayers in the last 30 days</p>' : ''}
     </div>`;
   }).join('');
+  placeDD();
 }
+// keep an open dropdown fully on screen
+function placeDD() {
+  const dd = document.querySelector('#cols .col.on .dd.open') || document.querySelector('#cols .dd.open'); if (!dd) return;
+  const p = dd.querySelector('.ddpanel'), b = dd.querySelector('.ddbtn').getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+  const w = p.offsetWidth, h = p.offsetHeight;
+  let left = Math.min(b.left, W - w - 12); left = Math.max(12, left);
+  let top = b.bottom + 6; if (top + h > H - 12 && b.top - h - 6 > 12) top = b.top - h - 6;
+  p.style.left = left + 'px'; p.style.top = top + 'px';
+}
+$('bank').addEventListener('scroll', () => { if (openDD) { openDD = null; renderBank(); } }, { passive: true });
+window.addEventListener('resize', placeDD);
 function renderSettings() {
   $('settings').innerHTML = CATS.map(([c, label]) =>
     `<label class="setrow"><span>${ico(c)} ${label}</span><select data-set="${c}">${[...Array(11)].map((_, n) => `<option ${n === +P.settings[c] ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`).join('');
