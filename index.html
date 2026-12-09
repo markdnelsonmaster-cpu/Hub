@@ -63,7 +63,7 @@ ul{list-style:none}
 .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--text);background:transparent;flex-shrink:0;cursor:pointer;display:grid;place-items:center;font-size:13px;color:var(--card)}
 .done .chk{background:var(--text)}
 .done .chk::after{content:'✓'}
-.pi .nm{flex:1;min-width:0;font-size:16px;cursor:pointer}
+.pi .nm{flex:1;min-width:0;font-size:16px}
 .pi .nm .sm{display:block;margin-top:2px}
 .pi.done .nm>span:first-child{color:var(--mute);text-decoration:line-through}
 .tag{font-size:11px;color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
@@ -145,6 +145,22 @@ ul{list-style:none}
 .logli .note{display:flex;gap:6px;align-items:baseline}
 .logli .note .tx{flex:1;min-width:0}
 .ledit{margin-left:26px}.ledit textarea.field{margin-top:6px;min-height:70px}
+/* quick add */
+.hright{display:flex;align-items:center;gap:10px}
+.qadd{width:32px;height:32px;border-radius:50%;background:var(--text);color:var(--card);border:0;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding-bottom:2px}
+.qtitle{width:100%;margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-weight:600;outline:none}
+.qtitle::placeholder{color:var(--mute);font-weight:400}
+#qa textarea.field{min-height:84px;margin-top:8px}
+#qaRep{margin-top:10px}
+#qaRep button{padding:8px 4px;white-space:normal;line-height:1.15}
+.qgrid{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;margin-top:14px;align-items:start}
+.qcats{display:flex;flex-direction:column;gap:8px}
+.qcats button{display:flex;align-items:center;justify-content:center;gap:7px;padding:15px 6px;border:1px solid var(--line2);border-radius:12px;background:var(--card);color:var(--text);font-weight:600;font-size:15px;cursor:pointer}
+.qcats button.on{background:var(--text);color:var(--card);border-color:var(--text)}
+.qcats.need button{border-color:var(--hi);color:var(--hi)}
+.qhint{font-size:13px;color:var(--mute);padding-top:4px;line-height:1.4}
+.qhint.need{color:var(--hi)}
+#qaDateWrap h4{font-size:12px;color:var(--mute);margin:12px 0 6px}
 /* settings + placeholders */
 .setrow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
 .setrow:last-of-type{border-bottom:0}
@@ -156,8 +172,8 @@ ul{list-style:none}
 /* item sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(29,29,27,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:80}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:720px;max-height:88vh;overflow-y:auto;margin:0 auto;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(calc(100% + 60px));transition:transform .25s;z-index:90;box-shadow:0 -8px 30px rgba(0,0,0,.12)}
-.sheet-open .sheet-bg{opacity:1;pointer-events:auto}
-.sheet-open .sheet{transform:none}
+.sheet-open #sheetBg,.qa-open #qaBg{opacity:1;pointer-events:auto}
+.sheet-open #sheet,.qa-open #qa{transform:none}
 .shhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .shhead h3{font-size:22px}
 .shhead .sm{display:flex;align-items:center;gap:6px}
@@ -192,7 +208,7 @@ textarea.field::placeholder{color:var(--mute)}
 
 <section id="s-prayer">
   <div class="card">
-    <div class="head"><h2 class="disp">Today</h2><span class="sm" id="dprog"></span></div>
+    <div class="head"><h2 class="disp">Today</h2><div class="hright"><span class="sm" id="dprog"></span><button class="qadd" id="qaBtn" aria-label="Quick add a prayer">+</button></div></div>
     <div class="prog"><div id="dbar" style="width:0"></div></div>
     <div id="daily"></div>
     <div class="dfoot"><span class="sm">New picks every morning at 6am</span><button class="ghost" id="shuffle">↻ Reshuffle</button></div>
@@ -267,6 +283,20 @@ textarea.field::placeholder{color:var(--mute)}
   <div class="sec hist" id="histSec"><h4 class="disp">History</h4><ul id="shHist"></ul></div>
 </div>
 
+<!-- Quick add -->
+<div class="sheet-bg" id="qaBg"></div>
+<div class="sheet" id="qa">
+  <div class="shhead"><h3 class="disp">Quick add</h3><button class="icon" id="qaClose" aria-label="Close">✕</button></div>
+  <input class="qtitle" id="qaTitle" placeholder="Title — who or what…" autocomplete="off" enterkeyhint="next">
+  <textarea class="field" id="qaNote" placeholder="Notes (optional)…"></textarea>
+  <div class="seg" id="qaRep"><button data-qrep="" class="on">Does not repeat</button><button data-qrep="daily">Daily</button><button data-qrep="weekly">Weekly</button><button data-qrep="monthly">Monthly</button></div>
+  <div class="qgrid">
+    <div class="qcats" id="qaCats"></div>
+    <div><div class="chips wrap" id="qaTags"></div><div id="qaDateWrap" hidden><h4 class="disp">Event date</h4><input type="date" class="datein" id="qaDate"></div></div>
+  </div>
+  <div class="actions"><button class="ghost" id="qaCancel">Cancel</button><button class="btn" id="qaSave">Add to today</button></div>
+</div>
+
 <nav class="tabbar" id="tabs">
   <a href="#prayer" data-s="prayer" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3-6 8-10 18-12-2 3-4 5-7 6 3 0 5-.5 7-2-2 4-5 6-9 7 2 .5 4 .5 6-.5-3 3-8 4-15 1.5z"/></svg>Pray</a>
   <a href="#quiet" data-s="quiet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Quiet Time</a>
@@ -316,7 +346,7 @@ const today = () => dayKey(Date.now());
 const addDays = (k, n) => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
 const getItem = id => P.items.find(i => i.id === id);
 const inCat = cat => P.items.filter(i => i.cat === cat);
-const lastPrayed = id => P.entries.reduce((m, e) => e.itemId === id && e.type !== 'answered' && e.ts > m ? e.ts : m, 0);
+const lastPrayed = id => P.entries.reduce((m, e) => e.itemId === id && e.type === 'prayed' && e.ts > m ? e.ts : m, 0);
 const prayedCount = id => P.entries.filter(e => e.itemId === id && e.type === 'prayed').length;
 const count30 = id => { const from = Date.now() - 30 * 864e5; return P.entries.filter(e => e.itemId === id && e.type === 'prayed' && e.ts >= from).length; };
 const isDone = (id, k) => P.entries.some(e => e.itemId === id && e.type === 'prayed' && dayKey(e.ts) === k);
@@ -398,8 +428,8 @@ function renderToday() {
       const it = getItem(id), dn = isDone(id, k), rep = dueOn(it, k);
       const notes = P.entries.filter(e => e.itemId === id && e.type === 'note' && dayKey(e.ts) === k).length;
       return `<div class="pi ${dn ? 'done' : ''}"><button class="chk" data-chk="${id}" aria-label="Prayed"></button>
-        <div class="nm" data-open="${id}"><span>${esc(it.name)}</span>${dateBadge(it)}${rep ? rptBadge(it.repeat) : ''}<span class="sm">${dn ? 'Prayed today' : 'Last prayed ' + ago(lastPrayed(id))}${notes ? ` · ${notes} note${notes > 1 ? 's' : ''}` : ''}</span></div>
-        <button class="notebtn" data-open="${id}">✎ Note</button></div>`;
+        <div class="nm"><span>${esc(it.name)}</span>${dateBadge(it)}${rep ? rptBadge(it.repeat) : ''}<span class="sm">${dn ? 'Prayed today' : lastPrayed(id) ? 'Last prayed ' + ago(lastPrayed(id)) : 'Not prayed yet'}${notes ? ` · ${notes} note${notes > 1 ? 's' : ''}` : ''}</span></div>
+        <button class="notebtn" data-open="${id}">+ Note</button></div>`;
     }).join('')}</div>`;
   }).join('');
 }
@@ -602,13 +632,47 @@ $('repOpt').onchange = e => {
   if (e.target.id === 'repDate' && e.target.value) setRepeat({ type: 'once', date: e.target.value });
 };
 
+// ---------- quick add ----------
+const QA = { cat: null, tag: null, rep: '' };
+function renderQA() {
+  $('qaCats').classList.remove('need');
+  $('qaCats').innerHTML = CATS.map(([c, l]) => `<button type="button" data-qcat="${c}" class="${QA.cat === c ? 'on' : ''}">${ico(c)} ${l}</button>`).join('');
+  $('qaTags').innerHTML = QA.cat ? TAGS[QA.cat].map(t => `<button type="button" class="chip ${QA.tag === t ? 'on' : ''}" data-qtag="${esc(t)}">${esc(t)}</button>`).join('')
+    : '<p class="qhint" id="qaHint">Pick a category, then a tag (optional).</p>';
+  $('qaDateWrap').hidden = QA.cat !== 'events';
+  document.querySelectorAll('#qaRep button').forEach(b => b.classList.toggle('on', b.dataset.qrep === QA.rep));
+}
+function openQA() {
+  Object.assign(QA, { cat: null, tag: null, rep: '' });
+  $('qaTitle').value = ''; $('qaNote').value = ''; $('qaDate').value = '';
+  renderQA(); document.body.classList.add('qa-open'); setTimeout(() => $('qaTitle').focus(), 50);
+}
+const closeQA = () => document.body.classList.remove('qa-open');
+$('qaBtn').onclick = openQA; $('qaClose').onclick = closeQA; $('qaCancel').onclick = closeQA; $('qaBg').onclick = closeQA;
+$('qaTitle').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('qaNote').focus(); } };
+$('qaCats').onclick = e => { const b = e.target.closest('[data-qcat]'); if (!b) return; if (QA.cat !== b.dataset.qcat) QA.tag = null; QA.cat = b.dataset.qcat; renderQA(); };
+$('qaTags').onclick = e => { const b = e.target.closest('[data-qtag]'); if (!b) return; QA.tag = QA.tag === b.dataset.qtag ? null : b.dataset.qtag; renderQA(); };
+$('qaRep').onclick = e => { const b = e.target.closest('[data-qrep]'); if (!b) return; QA.rep = b.dataset.qrep; renderQA(); };
+$('qaSave').onclick = () => {
+  const name = $('qaTitle').value.trim();
+  if (!name) { $('qaTitle').focus(); return; }
+  if (!QA.cat) { $('qaCats').classList.add('need'); const h = $('qaHint'); if (h) { h.textContent = 'Choose People, Events or Personal.'; h.classList.add('need'); } return; }
+  const now = new Date(today() + 'T12:00');
+  const repeat = !QA.rep ? null : QA.rep === 'daily' ? { type: 'daily' } : QA.rep === 'weekly' ? { type: 'weekly', dow: now.getDay() } : { type: 'monthly', dom: now.getDate() };
+  const it = { id: uid(), cat: QA.cat, name, created: Date.now(), tag: QA.tag, repeat, date: QA.cat === 'events' ? ($('qaDate').value || null) : null };
+  P.items.push(it);
+  const k = today(); (P.daily[k] ||= { ids: [], ts: Date.now() }).ids.push(it.id);
+  const note = $('qaNote').value.trim(); if (note) addEntry(it.id, 'note', note);
+  saveP(); closeQA(); render();
+};
+
 // ---------- events ----------
 $('bankBtn').onclick = () => $('bank').classList.add('open');
 $('bankClose').onclick = () => $('bank').classList.remove('open');
 $('setBtn').onclick = () => $('setPanel').classList.add('open');
 $('setClose').onclick = () => $('setPanel').classList.remove('open');
 document.addEventListener('click', e => {
-  if (e.target.closest('#sheet')) return;
+  if (e.target.closest('#sheet') || e.target.closest('#qa')) return;
   // dropdown filters
   const ddb = e.target.closest('.ddbtn'); if (ddb) { const key = ddb.parentElement.dataset.dd; openDD = openDD === key ? null : key; renderBank(); return; }
   if (e.target.closest('[data-ddclear]')) { const [c, kind] = e.target.closest('[data-dd]').dataset.dd.split('|'); getF(c)[kind] = []; saveP(); renderBank(); return; }
@@ -655,7 +719,7 @@ function showSection(s) {
 }
 showSection(location.hash.slice(1));
 $('shuffle').onclick = () => { generate(true); render(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('sheet-open') && !editNote) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('sheet-open') && !document.body.classList.contains('qa-open') && !editNote) render(); });
 
 if (MIGRATED) { tidy(); generate(true); }
 render();
