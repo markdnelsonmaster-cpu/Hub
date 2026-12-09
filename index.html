@@ -101,16 +101,16 @@ ul{list-style:none}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cols .card{margin-bottom:0}
 .cattabs{display:none;margin-bottom:14px}
-@media(max-width:760px){.cols{grid-template-columns:1fr}.cols .col{display:none}.cols .col.on{display:block}.cattabs{display:flex}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cols .col{display:none}.cols .col.on{display:block}.cattabs{display:flex}}
 .addrow{display:flex;gap:6px;margin-bottom:4px}
 .addrow input{flex:1;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px}
 .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .it:last-child{border-bottom:0}
-.it .n{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.it .n{font-size:15px;min-width:0;flex:1;overflow-wrap:anywhere;line-height:1.5}
 .it .s{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
 
 /* bank tools */
-.tools{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
@@ -119,7 +119,7 @@ ul{list-style:none}
 .chip span{color:var(--mute);font-size:11px;margin-left:2px}
 .chip.on{background:var(--text);color:var(--card);border-color:var(--text)}
 .chip.on span{color:#bdb9b0}
-.sortsel{align-self:flex-start;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
+.sortsel{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px}
 .ttag{font-size:11px;color:var(--mute);background:var(--field);border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
 .heat{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .heatbar{width:64px;height:6px;background:var(--field);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:block}
@@ -128,6 +128,24 @@ ul{list-style:none}
 .heatkey{margin-top:8px;text-align:right}
 .namein{width:100%;font-size:22px;font-weight:700;border:0;border-bottom:1px solid transparent;background:transparent;padding:2px 0;margin-top:2px;color:var(--text);outline:none}
 .namein:focus{border-bottom-color:var(--line2)}
+.edate{font-size:11px;font-weight:600;color:var(--text);border:1px solid var(--text);border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.rpt{font-size:11px;font-weight:700;color:var(--text);border:1px solid var(--line2);border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.dd{position:relative}
+.ddbtn{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--text)}
+.ddbtn.act{background:var(--text);color:var(--card);border-color:var(--text)}
+.ddpanel{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:20;background:var(--card);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;min-width:200px;max-height:320px;overflow-y:auto}
+.tools .dd:last-child .ddpanel{left:auto;right:0}
+.dd.open .ddpanel{display:block}
+.ddpanel label{display:flex;align-items:center;gap:9px;padding:8px 6px;font-size:15px;border-radius:6px;cursor:pointer}
+.ddpanel label:hover{background:var(--field)}
+.ddpanel input{width:17px;height:17px;accent-color:#1d1d1b}
+.ddpanel label span{margin-left:auto;color:var(--mute);font-size:12px}
+.ddclear{width:100%;margin-top:4px}
+.lact{background:none;border:0;color:var(--mute);font-size:13px;cursor:pointer;padding:0 4px;white-space:nowrap}
+.lact.danger{color:var(--hi)!important;font-weight:600}
+.logli .note{display:flex;gap:6px;align-items:baseline}
+.logli .note .tx{flex:1;min-width:0}
+.ledit{margin-left:26px}.ledit textarea.field{margin-top:6px;min-height:70px}
 /* settings + placeholders */
 .setrow{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);font-size:16px}
 .setrow:last-of-type{border-bottom:0}
@@ -238,6 +256,7 @@ textarea.field::placeholder{color:var(--mute)}
 <div class="sheet" id="sheet">
   <div class="shhead"><div style="flex:1;min-width:0"><div class="sm" id="shMeta"></div><input class="namein" id="shName" aria-label="Name" autocomplete="off"></div><button class="icon" id="shClose" aria-label="Close">✕</button></div>
   <div class="sec"><h4 class="disp">Tag</h4><div class="chips wrap" id="shTags"></div></div>
+  <div class="sec" id="dateSec"><h4 class="disp">Event date</h4><input type="date" class="datein" id="shDate"></div>
   <div class="sec rep">
     <h4 class="disp">Repeat</h4>
     <div class="seg" id="repSeg"><button data-rep="">Off</button><button data-rep="daily">Daily</button><button data-rep="weekly">Weekly</button><button data-rep="monthly">Monthly</button><button data-rep="once">One time</button></div>
@@ -276,13 +295,19 @@ const TAGS = {
   events: ['My life', 'Family & Friends', 'Church', 'Nation & World', 'School', 'Work', 'Community'],
   personal: ['Faith', 'Character', 'Family roles', 'Work & leadership', 'Health', 'Provision', 'Direction']
 };
-const SORTS = [['az', 'A–Z'], ['least', 'Least recently prayed'], ['recent', 'Most recently prayed'], ['most30', 'Most prayed (30 days)'], ['added', 'Recently added']];
+const SORTS = [['recent', 'Most recently prayed'], ['least', 'Least recently prayed'], ['az', 'A–Z'], ['most30', 'Most prayed (30 days)'], ['added', 'Recently added'], ['date', 'Event date (soonest)']];
+const defSort = c => c === 'people' ? 'az' : 'recent';
+const REPS = [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['once', 'One time'], ['none', 'Not recurring']];
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const DEFAULTS = { people: 2, events: 1, personal: 1 };
+const DEFAULTS = { people: 2, events: 0, personal: 0 };
 let P = null; try { P = JSON.parse(localStorage.getItem(PK)); } catch (e) {}
 P = Object.assign({ items: [], entries: [], daily: {}, settings: { ...DEFAULTS } }, P || {});
-if (P.settingsV !== 2) { P.settings = { ...DEFAULTS }; P.settingsV = 2; }
+const MIGRATED = P.settingsV !== 3;
+if (MIGRATED) { P.settings = { ...DEFAULTS }; P.settingsV = 3; }
 P.ui = Object.assign({ sort: {}, filt: {} }, P.ui || {});
+for (const c in P.ui.filt) if (!P.ui.filt[c] || typeof P.ui.filt[c] !== 'object') delete P.ui.filt[c];
+const getF = c => { const f = P.ui.filt[c] || (P.ui.filt[c] = {}); f.tags = f.tags || []; f.rep = f.rep || []; return f; };
+const repType = i => i.repeat ? i.repeat.type : 'none';
 const saveP = () => { try { localStorage.setItem(PK, JSON.stringify(P)); } catch (e) {} };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // A "prayer day" runs 6am to 6am, so the list flips at 6am.
@@ -325,6 +350,8 @@ function repeatLabel(r) {
   if (r.type === 'once') return nice(r.date).replace(/^\w+, /, '');
   return '';
 }
+const rptBadge = r => r ? `<span class="rpt" title="Repeats: ${repeatLabel(r)}">↻ ${({ daily: 'D', weekly: 'W', monthly: 'M', once: '1×' })[r.type] || ''}</span>` : '';
+const dateBadge = it => it.cat === 'events' && it.date ? `<span class="edate">${new Date(it.date + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>` : '';
 function tidy() {
   const k = today(); let changed = false;
   for (const it of P.items) { if (it.repeat && it.repeat.type === 'once' && it.repeat.date < k) { it.repeat = null; changed = true; } }
@@ -362,15 +389,17 @@ function renderToday() {
   $('dprog').textContent = ids.length ? `${done} of ${ids.length} prayed` : '';
   $('dbar').style.width = ids.length ? (done / ids.length * 100) + '%' : '0';
   const d = $('daily');
+  const left = ids.filter(id => !isDone(id, k));
   if (!P.items.length) d.innerHTML = '<p class="empty">Open the <b>Prayer bank</b> to add people, events and personal items. Your daily list builds itself from them.</p>';
   else if (!ids.length) d.innerHTML = '<p class="empty">Nothing picked yet. Add more to your Prayer bank or tap Reshuffle.</p>';
+  else if (!left.length) d.innerHTML = '<p class="empty">All prayed for today ✓ See them in the Log below.</p>';
   else d.innerHTML = CATS.map(([c, label]) => {
-    const rows = ids.filter(id => getItem(id).cat === c); if (!rows.length) return '';
+    const rows = left.filter(id => getItem(id).cat === c); if (!rows.length) return '';
     return `<div class="grp"><h3 class="disp">${ico(c)} ${label}</h3>${rows.map(id => {
       const it = getItem(id), dn = isDone(id, k), rep = dueOn(it, k);
       const notes = P.entries.filter(e => e.itemId === id && e.type === 'note' && dayKey(e.ts) === k).length;
       return `<div class="pi ${dn ? 'done' : ''}"><button class="chk" data-chk="${id}" aria-label="Prayed"></button>
-        <div class="nm" data-open="${id}"><span>${esc(it.name)}</span>${rep ? `<span class="tag">↻ ${repeatLabel(it.repeat)}</span>` : ''}<span class="sm">${dn ? 'Prayed today' : 'Last prayed ' + ago(lastPrayed(id))}${notes ? ` · ${notes} note${notes > 1 ? 's' : ''}` : ''}</span></div>
+        <div class="nm" data-open="${id}"><span>${esc(it.name)}</span>${dateBadge(it)}${rep ? rptBadge(it.repeat) : ''}<span class="sm">${dn ? 'Prayed today' : 'Last prayed ' + ago(lastPrayed(id))}${notes ? ` · ${notes} note${notes > 1 ? 's' : ''}` : ''}</span></div>
         <button class="notebtn" data-open="${id}">✎ Note</button></div>`;
     }).join('')}</div>`;
   }).join('');
@@ -411,7 +440,8 @@ function renderChart() {
   $('stats').textContent = `Prayed ${daysPrayed} of ${past.length} days · ${total} prayers`;
 }
 
-// ---------- render: day log ----------
+// ---------- render: day log (edit / delete) ----------
+let editNote = null, armDel = null;
 function renderDay() {
   const k = selDay || today();
   $('dayTitle').textContent = 'Log · ' + (k === today() ? 'Today' : longDate(k));
@@ -419,9 +449,13 @@ function renderDay() {
   const es = P.entries.filter(e => dayKey(e.ts) === k && e.type !== 'answered').sort((a, b) => a.ts - b.ts), groups = {};
   for (const e of es) (groups[e.itemId] ||= { name: (getItem(e.itemId) || e).name, cat: (getItem(e.itemId) || e).cat, list: [] }).list.push(e);
   const g = Object.values(groups);
-  $('dayLog').innerHTML = g.length ? g.map(x => `<li class="logli"><div class="row1">${ico(x.cat)}<span>${esc(x.name)}</span>${x.list.some(e => e.type === 'prayed') ? '<span class="sm">✓ prayed</span>' : ''}</div>${
-    x.list.filter(e => e.type === 'note').map(e => `<div class="note"><span class="t">${time(e.ts)}</span>${esc(e.text)}</div>`).join('')}</li>`).join('')
-    : `<li class="empty">Nothing logged ${k === today() ? 'yet today' : 'on this day'}.</li>`;
+  $('dayLog').innerHTML = g.length ? g.map(x => {
+    const pr = x.list.find(e => e.type === 'prayed');
+    return `<li class="logli"><div class="row1">${ico(x.cat)}<span style="flex:1;min-width:0">${esc(x.name)}</span>${pr ? `<span class="sm">✓ prayed</span><button class="lact ${armDel === pr.id ? 'danger' : ''}" data-ldel="${pr.id}">${armDel === pr.id ? 'Undo?' : 'Undo'}</button>` : ''}</div>${
+      x.list.filter(e => e.type === 'note').map(e => editNote === e.id
+        ? `<div class="ledit"><textarea class="field" id="leText">${esc(e.text)}</textarea><div class="actions"><button class="ghost" data-lcancel>Cancel</button><button class="btn" data-lsave="${e.id}">Save</button></div></div>`
+        : `<div class="note"><span class="t">${time(e.ts)}</span><span class="tx">${esc(e.text)}</span><button class="lact" data-ledit="${e.id}" aria-label="Edit note">✎ Edit</button><button class="lact ${armDel === e.id ? 'danger' : ''}" data-ldel="${e.id}" aria-label="Delete note">${armDel === e.id ? 'Delete?' : '✕'}</button></div>`).join('')}</li>`;
+  }).join('') : `<li class="empty">Nothing logged ${k === today() ? 'yet today' : 'on this day'}.</li>`;
 }
 
 // ---------- render: prayer bank + settings ----------
@@ -431,27 +465,36 @@ function sortItems(list, how) {
     least: (a, b) => lastPrayed(a.id) - lastPrayed(b.id) || a.name.localeCompare(b.name),
     recent: (a, b) => lastPrayed(b.id) - lastPrayed(a.id) || a.name.localeCompare(b.name),
     most30: (a, b) => count30(b.id) - count30(a.id) || a.name.localeCompare(b.name),
-    added: (a, b) => (b.created || 0) - (a.created || 0)
+    added: (a, b) => (b.created || 0) - (a.created || 0),
+    date: (a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.name.localeCompare(b.name)
   };
   return [...list].sort(by[how] || by.az);
+}
+let openDD = null;
+function ddHtml(c, kind, label, opts, sel) {
+  const key = c + '|' + kind, n = sel.length;
+  const txt = !n ? `${label}: All` : n === 1 ? `${label}: ${(opts.find(o => o[0] === sel[0]) || [0, sel[0]])[1]}` : `${label}: ${n} selected`;
+  return `<div class="dd ${openDD === key ? 'open' : ''}" data-dd="${key}"><button type="button" class="ddbtn ${n ? 'act' : ''}">${esc(txt)} ▾</button><div class="ddpanel">${
+    opts.length ? opts.map(([v, l, cnt]) => `<label><input type="checkbox" data-ddv="${esc(v)}" ${sel.includes(v) ? 'checked' : ''}>${esc(l)}<span>${cnt}</span></label>`).join('') : '<p class="sm" style="padding:6px">Nothing to filter yet.</p>'
+  }${n ? '<button type="button" class="ghost ddclear" data-ddclear>Clear</button>' : ''}</div></div>`;
 }
 function renderBank() {
   $('cattabs').innerHTML = CATS.map(([c, label]) => `<button data-cat="${c}" class="${c === catView ? 'on' : ''}">${ico(c)} ${label} <span class="sm">${inCat(c).length}</span></button>`).join('');
   $('cols').innerHTML = CATS.map(([c, label]) => {
-    const all = inCat(c), filt = P.ui.filt[c] || 'all', how = P.ui.sort[c] || 'az';
-    const used = TAGS[c].filter(t => all.some(i => i.tag === t)), untagged = all.filter(i => !i.tag).length;
-    const shown = sortItems(all.filter(i => filt === 'all' || (filt === '_none' ? !i.tag : i.tag === filt)), how);
-    const max = Math.max(1, ...all.map(i => count30(i.id)));
-    const chips = [['all', 'All', all.length], ...used.map(t => [t, t, all.filter(i => i.tag === t).length]), ...(untagged && untagged < all.length ? [['_none', 'No tag', untagged]] : [])];
+    const all = inCat(c), f = getF(c), how = P.ui.sort[c] || defSort(c);
+    const tagOpts = [...TAGS[c].filter(t => all.some(i => i.tag === t)).map(t => [t, t, all.filter(i => i.tag === t).length]), ...(all.some(i => !i.tag) ? [['_none', 'No tag', all.filter(i => !i.tag).length]] : [])];
+    const repOpts = REPS.map(([v, l]) => [v, l, all.filter(i => repType(i) === v).length]).filter(o => o[2] || f.rep.includes(o[0]));
+    const shown = sortItems(all.filter(i => (!f.tags.length || f.tags.includes(i.tag || '_none')) && (!f.rep.length || f.rep.includes(repType(i)))), how);
+    const max = Math.max(1, ...all.filter(i => repType(i) !== 'daily').map(i => count30(i.id)));
+    const sorts = SORTS.filter(([v]) => v !== 'date' || c === 'events');
     return `<div class="card col ${c === catView ? 'on' : ''}">
       <div class="head"><h2 class="disp" style="display:flex;align-items:center;gap:8px">${ico(c)} ${label}</h2><span class="sm">${all.length}</span></div>
       <form class="addrow" data-add="${c}"><input placeholder="Add ${c === 'people' ? 'a person' : c === 'events' ? 'an event' : 'something personal'}…"><button class="btn">Add</button></form>
-      ${all.length ? `<div class="tools"><div class="chips">${chips.map(([v, l, n]) => `<button class="chip ${v === filt ? 'on' : ''}" data-filt="${c}|${esc(v)}">${esc(l)} <span>${n}</span></button>`).join('')}</div>
-        <select class="sortsel" data-sort="${c}" aria-label="Sort">${SORTS.map(([v, l]) => `<option value="${v}" ${v === how ? 'selected' : ''}>${l}</option>`).join('')}</select></div>` : ''}
+      ${all.length ? `<div class="tools"><select class="sortsel" data-sort="${c}" aria-label="Sort">${sorts.map(([v, l]) => `<option value="${v}" ${v === how ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>${ddHtml(c, 'tags', 'Tags', tagOpts, f.tags)}${ddHtml(c, 'rep', 'Repeat', repOpts, f.rep)}</div>` : ''}
       ${shown.length ? shown.map(i => { const n = count30(i.id); return `<div class="it" data-open="${i.id}" title="Last prayed ${ago(lastPrayed(i.id))}">
-        <span class="n">${esc(i.name)}${i.tag ? `<span class="ttag">${esc(i.tag)}</span>` : ''}${i.repeat ? `<span class="tag">↻ ${repeatLabel(i.repeat)}</span>` : ''}</span>
-        <span class="heat" aria-label="${n} prayers in 30 days"><span class="heatbar"><span style="width:${n / max * 100}%"></span></span><span class="heatn">${n}</span></span></div>`; }).join('')
-        : `<p class="empty">${all.length ? 'Nothing with this tag.' : 'Nothing here yet.'}</p>`}
+        <span class="n">${esc(i.name)}${dateBadge(i)}${i.tag ? `<span class="ttag">${esc(i.tag)}</span>` : ''}${rptBadge(i.repeat)}</span>
+        <span class="heat" aria-label="${n} prayers in 30 days"><span class="heatbar"><span style="width:${Math.min(100, n / max * 100)}%"></span></span><span class="heatn">${n}</span></span></div>`; }).join('')
+        : `<p class="empty">${all.length ? 'Nothing matches these filters.' : 'Nothing here yet.'}</p>`}
       ${all.length ? '<p class="sm heatkey">Bar = prayers in the last 30 days</p>' : ''}
     </div>`;
   }).join('');
@@ -490,6 +533,7 @@ function fillSheet() {
   $('shSave').textContent = isDraft ? 'Add to bank' : 'Save prayer';
   $('shDel').textContent = isDraft ? 'Cancel' : 'Remove'; $('shDel').classList.remove('danger');
   renderTags(); renderRepeat();
+  $('dateSec').hidden = cur.cat !== 'events'; $('shDate').value = cur.date || '';
   $('histSec').hidden = isDraft;
   if (!isDraft) {
     const hist = P.entries.filter(e => e.itemId === cur.id && e.type !== 'answered').sort((a, b) => b.ts - a.ts);
@@ -498,13 +542,14 @@ function fillSheet() {
 }
 function openSheet(id) { const it = getItem(id); if (!it) return; cur = it; isDraft = false; fillSheet(); document.body.classList.add('sheet-open'); }
 function openDraft(cat, name) {
-  cur = { id: uid(), cat, name, created: Date.now(), repeat: null, tag: null }; isDraft = true;
+  cur = { id: uid(), cat, name, created: Date.now(), repeat: null, tag: null, date: null }; isDraft = true;
   fillSheet(); document.body.classList.add('sheet-open');
 }
 const closeSheet = () => { document.body.classList.remove('sheet-open'); $('shNote').value = ''; cur = null; isDraft = false; };
 const persist = () => { if (!isDraft) { saveP(); render(); } };
 $('shClose').onclick = closeSheet; $('sheetBg').onclick = closeSheet;
 $('shName').onchange = () => { const v = $('shName').value.trim(); if (!v) { $('shName').value = cur.name; return; } cur.name = v; persist(); };
+$('shDate').onchange = () => { cur.date = $('shDate').value || null; persist(); };
 $('shTags').onclick = e => { const b = e.target.closest('[data-tag]'); if (!b) return; cur.tag = cur.tag === b.dataset.tag ? null : b.dataset.tag; renderTags(); persist(); };
 $('shSave').onclick = () => {
   if (!cur) return;
@@ -553,6 +598,18 @@ $('setBtn').onclick = () => $('setPanel').classList.add('open');
 $('setClose').onclick = () => $('setPanel').classList.remove('open');
 document.addEventListener('click', e => {
   if (e.target.closest('#sheet')) return;
+  // dropdown filters
+  const ddb = e.target.closest('.ddbtn'); if (ddb) { const key = ddb.parentElement.dataset.dd; openDD = openDD === key ? null : key; renderBank(); return; }
+  if (e.target.closest('[data-ddclear]')) { const [c, kind] = e.target.closest('[data-dd]').dataset.dd.split('|'); getF(c)[kind] = []; saveP(); renderBank(); return; }
+  if (e.target.closest('.ddpanel')) return;
+  if (openDD) { openDD = null; renderBank(); }
+  // log edit / delete
+  const ld = e.target.closest('[data-ldel]');
+  if (armDel && (!ld || ld.dataset.ldel !== armDel)) { armDel = null; if (!ld) renderDay(); }
+  if (ld) { const id = ld.dataset.ldel; if (armDel !== id) { armDel = id; renderDay(); return; } P.entries = P.entries.filter(x => x.id !== id); armDel = null; saveP(); render(); return; }
+  const le = e.target.closest('[data-ledit]'); if (le) { editNote = le.dataset.ledit; renderDay(); const t = $('leText'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
+  const ls = e.target.closest('[data-lsave]'); if (ls) { const en = P.entries.find(x => x.id === ls.dataset.lsave), v = $('leText').value.trim(); if (en) { if (v) en.text = v; else P.entries = P.entries.filter(x => x !== en); } editNote = null; saveP(); render(); return; }
+  if (e.target.closest('[data-lcancel]')) { editNote = null; renderDay(); return; }
   const chk = e.target.closest('[data-chk]'); if (chk) return togglePrayed(chk.dataset.chk);
   const op = e.target.closest('[data-open]'); if (op) return openSheet(op.dataset.open);
   const cat = e.target.closest('[data-cat]'); if (cat) { catView = cat.dataset.cat; renderBank(); return; }
@@ -568,6 +625,8 @@ document.addEventListener('submit', e => {
   inp.value = ''; inp.blur(); openDraft(f.dataset.add, name);
 });
 document.addEventListener('change', e => {
+  const dv = e.target.closest('[data-ddv]');
+  if (dv) { const [c, kind] = dv.closest('[data-dd]').dataset.dd.split('|'), a = getF(c)[kind], v = dv.dataset.ddv, i = a.indexOf(v); if (dv.checked && i < 0) a.push(v); if (!dv.checked && i >= 0) a.splice(i, 1); saveP(); renderBank(); return; }
   const so = e.target.closest('[data-sort]'); if (so) { P.ui.sort[so.dataset.sort] = so.value; saveP(); renderBank(); return; }
   const s = e.target.closest('[data-set]');
   if (s) { P.settings[s.dataset.set] = +s.value; generate(true); render(); return; }
@@ -585,8 +644,9 @@ function showSection(s) {
 }
 showSection(location.hash.slice(1));
 $('shuffle').onclick = () => { generate(true); render(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('sheet-open')) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.body.classList.contains('sheet-open') && !editNote) render(); });
 
+if (MIGRATED) { tidy(); generate(true); }
 render();
 </script>
 </body>
